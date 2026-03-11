@@ -10,5 +10,4 @@ public interface IAccountRepository
     Task<Account> AddAsync(Account account);
     Task UpdateAsync(Account account);
     Task DeleteAsync(int id);
-    Task<bool> ExistsAsync(string code);
 }

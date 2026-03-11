@@ -1,5 +1,6 @@
 using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
+using Contable.Domain.Exceptions;
 using Contable.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,8 +41,21 @@ public class AccountRepository : IAccountRepository
     public async Task<Account> AddAsync(Account account)
     {
         _context.Accounts.Add(account);
-        await _context.SaveChangesAsync();
-        return account;
+        
+        try
+        {
+            await _context.SaveChangesAsync();
+            return account;
+        }
+        catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+        {
+            throw new DuplicateAccountCodeException(account.Code);
+        }
+    }
+
+    private static bool IsUniqueConstraintViolation(DbUpdateException ex)
+    {
+        return ex.InnerException?.Message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase) ?? false;
     }
 
     public async Task UpdateAsync(Account account)
@@ -63,8 +77,4 @@ public class AccountRepository : IAccountRepository
         }
     }
 
-    public async Task<bool> ExistsAsync(string code)
-    {
-        return await _context.Accounts.AnyAsync(a => a.Code == code);
-    }
 }

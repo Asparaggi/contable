@@ -2,6 +2,7 @@ using Contable.Application.Interfaces;
 using Contable.Application.Services;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
+using Contable.Domain.Exceptions;
 using NSubstitute;
 using Shouldly;
 
@@ -22,17 +23,19 @@ public class AccountService_When_CreatingAccount
     }
 
     [Fact]
-    public async Task If_CodeAlreadyExists_Then_ThrowsException()
+    public async Task If_CodeAlreadyExists_Then_ThrowsDuplicateException()
     {
         // Arrange
         var wireUp = new WireUp();
-        wireUp.Repository.ExistsAsync("ACC001").Returns(true);
+        wireUp.Repository.AddAsync(Arg.Any<Account>())
+            .Returns<Account>(x => throw new DuplicateAccountCodeException("ACC001"));
 
         // Act
         var act = async () => await wireUp.AccountService.CreateAccountAsync("ACC001", "Test Account", AccountType.Asset);
 
         // Assert
-        await act.ShouldThrowAsync<InvalidOperationException>();
+        var exception = await act.ShouldThrowAsync<DuplicateAccountCodeException>();
+        exception.AccountCode.ShouldBe("ACC001");
     }
 
     [Fact]
@@ -40,7 +43,6 @@ public class AccountService_When_CreatingAccount
     {
         // Arrange
         var wireUp = new WireUp();
-        wireUp.Repository.ExistsAsync(Arg.Any<string>()).Returns(false);
         wireUp.Repository.AddAsync(Arg.Any<Account>()).Returns(x => x.Arg<Account>());
 
         // Act
@@ -59,7 +61,6 @@ public class AccountService_When_CreatingAccount
     {
         // Arrange
         var wireUp = new WireUp();
-        wireUp.Repository.ExistsAsync(Arg.Any<string>()).Returns(false);
         wireUp.Repository.AddAsync(Arg.Any<Account>()).Returns(x => x.Arg<Account>());
 
         // Act
@@ -75,7 +76,6 @@ public class AccountService_When_CreatingAccount
         // Arrange
         var wireUp = new WireUp();
         var beforeCreation = DateTime.Now.AddSeconds(-1);
-        wireUp.Repository.ExistsAsync(Arg.Any<string>()).Returns(false);
         wireUp.Repository.AddAsync(Arg.Any<Account>()).Returns(x => x.Arg<Account>());
 
         // Act

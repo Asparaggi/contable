@@ -1,6 +1,7 @@
 using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
+using Contable.Domain.Exceptions;
 
 namespace Contable.Application.Services;
 
@@ -15,9 +16,6 @@ public class AccountService : IAccountService
 
     public async Task<Account> CreateAccountAsync(string code, string name, AccountType type)
     {
-        if (await _repository.ExistsAsync(code))
-            throw new InvalidOperationException($"Account with code {code} already exists");
-
         var account = new Account
         {
             Code = code,

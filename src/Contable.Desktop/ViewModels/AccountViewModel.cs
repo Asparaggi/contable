@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
+using Contable.Domain.Exceptions;
 using System.Collections.ObjectModel;
 
 namespace Contable.Desktop.ViewModels;
@@ -69,6 +70,10 @@ public partial class AccountViewModel : ObservableObject
             Code = string.Empty;
             Name = string.Empty;
             StatusMessage = $"Account {account.Code} created successfully";
+        }
+        catch (DuplicateAccountCodeException ex)
+        {
+            StatusMessage = $"Error: {ex.Message}";
         }
         catch (Exception ex)
         {
