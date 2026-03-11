@@ -4,7 +4,7 @@ using Contable.Domain.Enums;
 
 namespace Contable.Application.Services;
 
-public class AccountService
+public class AccountService : IAccountService
 {
     private readonly IAccountRepository _repository;
 

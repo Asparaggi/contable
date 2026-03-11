@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Contable.Application.Services;
+using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
 using System.Collections.ObjectModel;
@@ -9,8 +9,8 @@ namespace Contable.Desktop.ViewModels;
 
 public partial class JournalEntryViewModel : ObservableObject
 {
-    private readonly JournalEntryService _entryService;
-    private readonly AccountService _accountService;
+    private readonly IJournalEntryService _entryService;
+    private readonly IAccountService _accountService;
 
     [ObservableProperty]
     private DateTime entryDate = DateTime.Today;
@@ -39,7 +39,7 @@ public partial class JournalEntryViewModel : ObservableObject
     [ObservableProperty]
     private bool isBalanced;
 
-    public JournalEntryViewModel(JournalEntryService entryService, AccountService accountService)
+    public JournalEntryViewModel(IJournalEntryService entryService, IAccountService accountService)
     {
         _entryService = entryService;
         _accountService = accountService;

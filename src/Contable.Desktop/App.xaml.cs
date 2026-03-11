@@ -1,5 +1,6 @@
 using Contable.Desktop.ViewModels;
 using Contable.Infrastructure;
+using Contable.Application;
 using Microsoft.Extensions.DependencyInjection;
 using System.IO;
 using WpfApp = System.Windows.Application;
@@ -25,7 +26,7 @@ public partial class App : WpfApp
         Directory.CreateDirectory(appDataFolder);
         var databasePath = Path.Combine(appDataFolder, "contable.db");
 
-        Contable.Application.DependencyInjection.AddApplication(services);
+        ApplicationDependencyInjection.AddApplication(services);
         services.AddInfrastructure(databasePath);
 
         services.AddTransient<AccountViewModel>();
@@ -34,7 +35,7 @@ public partial class App : WpfApp
 
         Services = services.BuildServiceProvider();
 
-        Infrastructure.DependencyInjection.InitializeDatabaseAsync(Services).Wait();
+        InfrastuctureDependencyInjection.InitializeDatabaseAsync(Services).Wait();
     }
 }
 

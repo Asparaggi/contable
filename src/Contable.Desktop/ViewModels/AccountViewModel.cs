@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Contable.Application.Services;
+using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
 using System.Collections.ObjectModel;
@@ -9,7 +9,7 @@ namespace Contable.Desktop.ViewModels;
 
 public partial class AccountViewModel : ObservableObject
 {
-    private readonly AccountService _accountService;
+    private readonly IAccountService _accountService;
 
     [ObservableProperty]
     private string code = string.Empty;
@@ -28,7 +28,7 @@ public partial class AccountViewModel : ObservableObject
 
     public Array AccountTypes => Enum.GetValues(typeof(AccountType));
 
-    public AccountViewModel(AccountService accountService)
+    public AccountViewModel(IAccountService accountService)
     {
         _accountService = accountService;
     }

@@ -4,7 +4,7 @@ using Contable.Domain.Enums;
 
 namespace Contable.Application.Services;
 
-public class JournalEntryService
+public class JournalEntryService : IJournalEntryService
 {
     private readonly IJournalEntryRepository _repository;
     private readonly IAccountRepository _accountRepository;

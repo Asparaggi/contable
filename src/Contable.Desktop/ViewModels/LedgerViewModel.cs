@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Contable.Application.Services;
+using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
 using System.Collections.ObjectModel;
@@ -9,8 +9,8 @@ namespace Contable.Desktop.ViewModels;
 
 public partial class LedgerViewModel : ObservableObject
 {
-    private readonly JournalEntryService _entryService;
-    private readonly AccountService _accountService;
+    private readonly IJournalEntryService _entryService;
+    private readonly IAccountService _accountService;
 
     [ObservableProperty]
     private Account? selectedAccount;
@@ -27,7 +27,7 @@ public partial class LedgerViewModel : ObservableObject
     [ObservableProperty]
     private decimal currentBalance;
 
-    public LedgerViewModel(JournalEntryService entryService, AccountService accountService)
+    public LedgerViewModel(IJournalEntryService entryService, IAccountService accountService)
     {
         _entryService = entryService;
         _accountService = accountService;
