@@ -1,16 +1,16 @@
-# Arquitectura del Proyecto
+# Project Architecture
 
-## Patrón: Clean Architecture (Hexagonal/Onion)
+## Pattern: Clean Architecture (Hexagonal/Onion)
 
-Este proyecto usa **Clean Architecture**, no arquitectura en capas tradicional (3-tier). La diferencia fundamental es la **dirección de las dependencias**.
+This project uses **Clean Architecture**, not traditional layered architecture (3-tier). The fundamental difference is the **direction of dependencies**.
 
-## 🎯 Regla de Oro
+## 🎯 Golden Rule
 
-> **Las dependencias solo apuntan HACIA ADENTRO, hacia el dominio**
+> **Dependencies point only INWARD, toward the domain**
 
 ```
 ┌─────────────────────────────────────────┐
-│        Desktop (UI Layer)               │  ← Conoce TODO
+│        Desktop (UI Layer)               │  ← Knows EVERYTHING
 │  - WPF Views                            │
 │  - ViewModels                           │
 │  - Composition Root (DI setup)          │
@@ -29,110 +29,110 @@ Este proyecto usa **Clean Architecture**, no arquitectura en capas tradicional (
          │             ┌─────────┘
          ▼             ▼
     ┌────────────────────────────┐
-    │       Domain               │  ← No conoce a NADIE
+    │       Domain               │  ← Knows NOBODY
     │  - Entities (Account, etc) │
     │  - Enums                   │
     │  - Business Rules          │
     └────────────────────────────┘
 ```
 
-## 📦 Dependencias Entre Proyectos
+## 📦 Project Dependencies
 
 ### Contable.Domain
 ```
-Referencias: NINGUNA
+References: NONE
 ```
-**Por qué:** Es el núcleo puro del negocio. No depende de tecnología, frameworks ni infraestructura.
+**Why:** It's the pure business core. It doesn't depend on technology, frameworks, or infrastructure.
 
-**Contiene:**
-- `Account`, `JournalEntry`, `EntryLine` (entidades)
+**Contains:**
+- `Account`, `JournalEntry`, `EntryLine` (entities)
 - `AccountType`, `EntrySide` (enums)
-- Reglas de negocio (validaciones, cálculo de balance)
+- Business rules (validations, balance calculation)
 
 ---
 
 ### Contable.Application
 ```
-Referencias: Domain
+References: Domain
 ```
-**Por qué:** Define los casos de uso del negocio. Necesita las entidades (Domain) pero NO debe conocer cómo se persisten.
+**Why:** Defines business use cases. It needs entities (Domain) but should NOT know how they're persisted.
 
-**Contiene:**
-- `AccountService`, `JournalEntryService` (casos de uso)
-- `IAccountRepository`, `IJournalEntryRepository` (INTERFACES - esto es clave)
+**Contains:**
+- `AccountService`, `JournalEntryService` (use cases)
+- `IAccountRepository`, `IJournalEntryRepository` (INTERFACES - this is key)
 
-**Punto crítico:** Las **interfaces** están aquí, no en Infrastructure. Esto es inversión de dependencias.
+**Critical point:** The **interfaces** are here, not in Infrastructure. This is dependency inversion.
 
 ---
 
 ### Contable.Infrastructure
 ```
-Referencias: Domain + Application
+References: Domain + Application
 ```
-**Por qué:** 
-- Referencia `Domain` para trabajar con las entidades
-- Referencia `Application` para **implementar sus interfaces**
+**Why:** 
+- References `Domain` to work with entities
+- References `Application` to **implement its interfaces**
 
-**Contiene:**
-- `AccountRepository : IAccountRepository` (implementación de la interfaz de Application)
-- `JournalEntryRepository : IJournalEntryRepository` (implementación)
+**Contains:**
+- `AccountRepository : IAccountRepository` (implements Application interface)
+- `JournalEntryRepository : IJournalEntryRepository` (implementation)
 - `ContableDbContext` (EF Core)
-- Configuración de SQLite
+- SQLite configuration
 
-**Punto crítico:** Infrastructure implementa contratos definidos por Application, por eso la referencia va de Infrastructure → Application, no al revés.
+**Critical point:** Infrastructure implements contracts defined by Application, that's why the reference goes from Infrastructure → Application, not the reverse.
 
 ---
 
 ### Contable.Desktop
 ```
-Referencias: Application + Infrastructure
+References: Application + Infrastructure
 ```
-**Por qué:** Es el **Composition Root** - el único lugar que ensambla todas las piezas.
+**Why:** It's the **Composition Root** - the only place that assembles all the pieces.
 
-**Responsabilidades:**
-1. Configurar Dependency Injection
-2. Registrar implementaciones concretas: `IAccountRepository` → `AccountRepository`
-3. Inicializar la base de datos
-4. Presentar la UI (ViewModels + Views)
+**Responsibilities:**
+1. Configure Dependency Injection
+2. Register concrete implementations: `IAccountRepository` → `AccountRepository`
+3. Initialize the database
+4. Present the UI (ViewModels + Views)
 
-**Punto crítico:** Desktop DEBE conocer Infrastructure para poder hacer el "wiring" del DI.
+**Critical point:** Desktop MUST know Infrastructure to perform the DI "wiring".
 
-## 🔄 Flujo de Dependencias Explicado
+## 🔄 Dependency Flow Explained
 
-### ¿Por qué Infrastructure referencia Application?
+### Why does Infrastructure reference Application?
 
 ```csharp
-// En Application/Interfaces/IAccountRepository.cs
+// In Application/Interfaces/IAccountRepository.cs
 namespace Contable.Application.Interfaces;
 
-public interface IAccountRepository  // ← Application DEFINE
+public interface IAccountRepository  // ← Application DEFINES
 {
     Task<Account?> GetByIdAsync(int id);
 }
 ```
 
 ```csharp
-// En Infrastructure/Repositories/AccountRepository.cs
-using Contable.Application.Interfaces;  // ← Infrastructure IMPLEMENTA
+// In Infrastructure/Repositories/AccountRepository.cs
+using Contable.Application.Interfaces;  // ← Infrastructure IMPLEMENTS
 
 public class AccountRepository : IAccountRepository
 {
-    // Implementación con EF Core
+    // Implementation with EF Core
 }
 ```
 
-**Sin esta referencia, Infrastructure no podría implementar la interfaz.**
+**Without this reference, Infrastructure couldn't implement the interface.**
 
-### ¿Por qué Desktop referencia Infrastructure?
+### Why does Desktop reference Infrastructure?
 
 ```csharp
-// En Desktop/App.xaml.cs
-using Contable.Infrastructure;  // ← Necesario para llamar AddInfrastructure()
+// In Desktop/App.xaml.cs
+using Contable.Infrastructure;  // ← Required to call AddInfrastructure()
 
-services.AddInfrastructure(databasePath);  // ← Registra AccountRepository, etc.
+services.AddInfrastructure(databasePath);  // ← Registers AccountRepository, etc.
 ```
 
-Mira qué hace `AddInfrastructure()`:
+Look at what `AddInfrastructure()` does:
 
 ```12:18:src/Contable.Infrastructure/DependencyInjection.cs
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string databasePath)
@@ -144,143 +144,143 @@ Mira qué hace `AddInfrastructure()`:
         services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
 ```
 
-**Esta línea es la clave:**
+**This line is the key:**
 ```csharp
 services.AddScoped<IAccountRepository, AccountRepository>();
 //                 ↑ Application       ↑ Infrastructure
 ```
 
-Para escribir esto, necesitas conocer AMBAS capas. Desktop es el único lugar apropiado para hacerlo.
+To write this, you need to know BOTH layers. Desktop is the only appropriate place to do this.
 
-## 🆚 Comparación: 3-Tier vs Clean Architecture
+## 🆚 Comparison: 3-Tier vs Clean Architecture
 
-### Arquitectura 3-Tier Tradicional (lo que has usado 20 años)
+### Traditional 3-Tier Architecture (20 years standard)
 
 ```
 UI → BLL → DAL → Database
 ```
 
-**Flujo de datos:**
+**Data flow:**
 ```
 User clicks → UI → BLL.GetAccount() → DAL.Query() → Database
                                       ↑
-                         BLL depende de DAL
+                         BLL depends on DAL
 ```
 
-**Si cambias DAL (SQLite → PostgreSQL):**
-- BLL se debe recompilar (porque referencia DAL)
-- UI se debe recompilar (porque referencia BLL que cambió)
+**If you change DAL (SQLite → PostgreSQL):**
+- BLL must be recompiled (because it references DAL)
+- UI must be recompiled (because it references changed BLL)
 
 ---
 
-### Clean Architecture (lo que implementé)
+### Clean Architecture (implemented in this project)
 
 ```
 UI → Application ← Infrastructure → Database
-     (Use Cases)   (implementa interfaces)
+     (Use Cases)   (implements interfaces)
 ```
 
-**Flujo de datos:**
+**Data flow:**
 ```
 User clicks → UI → Application.GetAccount() → IRepository → AccountRepository → Database
                                               ↑ interface     ↑ implementation
-                                         (en Application)  (en Infrastructure)
+                                         (in Application)  (in Infrastructure)
 ```
 
-**Si cambias Infrastructure (SQLite → PostgreSQL):**
-- Application NO se recompila (solo conoce la interfaz)
-- UI solo actualiza su referencia a la nueva Infrastructure
+**If you change Infrastructure (SQLite → PostgreSQL):**
+- Application does NOT recompile (only knows the interface)
+- UI only updates its reference to the new Infrastructure
 
-## 🎓 Conceptos Clave para Recordar
+## 🎓 Key Concepts to Remember
 
-### 1. Interfaces en Application, NO en Infrastructure
+### 1. Interfaces in Application, NOT in Infrastructure
 
-**Tradicional (3-tier):**
+**Traditional (3-tier):**
 ```
-BLL usa interfaces de DAL → BLL depende de DAL
+BLL uses DAL interfaces → BLL depends on DAL
 ```
 
 **Clean Architecture:**
 ```
-Infrastructure implementa interfaces de Application → Infrastructure depende de Application
+Infrastructure implements Application interfaces → Infrastructure depends on Application
 ```
 
-### 2. Desktop es el Composition Root
+### 2. Desktop is the Composition Root
 
-Es el **único lugar** donde está permitido (y necesario) conocer implementaciones concretas:
+It's the **only place** where it's allowed (and necessary) to know concrete implementations:
 
 ```csharp
-// Desktop es el único que puede hacer esto:
+// Desktop is the only one that can do this:
 services.AddScoped<IAccountRepository, AccountRepository>();
-//                 ↑ abstracción         ↑ concreto
+//                 ↑ abstraction         ↑ concrete
 //               (Application)       (Infrastructure)
 ```
 
-### 3. La Flecha de Dependencia Importa
+### 3. The Dependency Arrow Matters
 
 ```
-Arquitectura 3-Tier:
+3-Tier Architecture:
 UI → BLL → DAL
-(cada capa depende de la siguiente)
+(each layer depends on the next)
 
 Clean Architecture:
 UI → Application ← Infrastructure
-    (Infrastructure depende de Application, no al revés)
+    (Infrastructure depends on Application, not the reverse)
 ```
 
-## 🔍 Cómo Verificar las Dependencias
+## 🔍 How to Verify Dependencies
 
 ```bash
-# Application no debe conocer Infrastructure
+# Application should NOT know Infrastructure
 grep -r "using.*Infrastructure" src/Contable.Application/
-# Resultado: ningún match ✅
+# Result: no matches ✅
 
-# Infrastructure SÍ debe conocer Application
+# Infrastructure SHOULD know Application
 grep -r "using.*Application" src/Contable.Infrastructure/
-# Resultado: varios matches ✅
+# Result: several matches ✅
 
-# Desktop conoce ambas
+# Desktop knows both
 grep -r "using.*Infrastructure\|using.*Application" src/Contable.Desktop/App.xaml.cs
-# Resultado: ambos matches ✅
+# Result: both matches ✅
 ```
 
-## 🚀 Beneficios Prácticos para Este Proyecto
+## 🚀 Practical Benefits for This Project
 
-1. **Testing sin BD:**
+1. **Testing without DB:**
 ```csharp
-// Puedes testear AccountService sin BD real
+// You can test AccountService without real DB
 var fakeRepo = new FakeAccountRepository();
 var service = new AccountService(fakeRepo);
 ```
 
-2. **Múltiples frontends futuros:**
-- `Contable.Desktop` (WPF actual)
-- `Contable.WebApi` (API REST futuro)
-- `Contable.Console` (CLI futuro)
-- Todos comparten Application + Infrastructure
+2. **Multiple future frontends:**
+- `Contable.Desktop` (current WPF)
+- `Contable.WebApi` (future REST API)
+- `Contable.Console` (future CLI)
+- All share Application + Infrastructure
 
-3. **Cambiar BD sin romper negocio:**
-- Creas `Contable.Infrastructure.PostgreSQL`
-- Application sigue igual
-- Solo cambias qué Infrastructure usa Desktop
+3. **Change DB without breaking business logic:**
+- Create `Contable.Infrastructure.PostgreSQL`
+- Application remains unchanged
+- Only change which Infrastructure Desktop uses
 
-## 📖 Recursos para Entender Mejor
+## 📖 Resources to Learn More
 
-- **Clean Architecture** (Uncle Bob, 2012): Libro que define estos principios
-- **Dependency Inversion Principle** (SOLID): El "por qué" de esta arquitectura
-- **Hexagonal Architecture** (Ports & Adapters): Mismo concepto, nombres diferentes
+- **Clean Architecture** (Uncle Bob, 2012): Book defining these principles
+- **Dependency Inversion Principle** (SOLID): The "why" behind this architecture
+- **Hexagonal Architecture** (Ports & Adapters): Same concept, different names
 
-## 💡 Regla Mnemotécnica
+## 💡 Mnemonic Rule
 
-**"La flecha va hacia donde está la VALUE, no hacia donde está el TOOL"**
+**"The arrow points toward VALUE, not toward TOOLS"**
 
-- Domain = VALUE (reglas de negocio)
-- Application = VALUE (casos de uso)
-- Infrastructure = TOOL (detalle técnico: SQLite, EF Core)
-- Desktop = TOOL (detalle técnico: WPF)
+- Domain = VALUE (business rules)
+- Application = VALUE (use cases)
+- Infrastructure = TOOL (technical detail: SQLite, EF Core)
+- Desktop = TOOL (technical detail: WPF)
 
-Las flechas apuntan hacia el VALUE, nunca hacia los TOOLS.
+Arrows point toward VALUE, never toward TOOLS.
 
 ---
 
-¿Tiene más sentido ahora por qué rompí con tu patrón de 20 años? 😄 Es simplemente una evolución del pensamiento arquitectónico, no que lo anterior estuviera "mal".
+This is simply an evolution in architectural thinking compared to traditional 3-tier patterns. The old approach wasn't "wrong", this is just more flexible and testable.
