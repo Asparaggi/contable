@@ -12,5 +12,6 @@ public interface IAccountService
     Task<Account?> GetAccountByIdAsync(int id);
     Task<Account?> GetAccountByCodeAsync(string code);
     Task UpdateAccountAsync(Account account);
-    Task DeactivateAccountAsync(int id);
+    /// <returns>True if account was deactivated, false if not found</returns>
+    Task<bool> DeactivateAccountAsync(int id);
 }

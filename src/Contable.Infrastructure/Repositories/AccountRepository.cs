@@ -77,4 +77,12 @@ public class AccountRepository : IAccountRepository
         }
     }
 
+    public async Task<bool> DeactivateAsync(int id)
+    {
+        var rowsAffected = await _context.Accounts
+            .Where(a => a.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsActive, false));
+
+        return rowsAffected > 0;
+    }
 }

@@ -48,13 +48,8 @@ public class AccountService : IAccountService
         await _repository.UpdateAsync(account);
     }
 
-    public async Task DeactivateAccountAsync(int id)
+    public async Task<bool> DeactivateAccountAsync(int id)
     {
-        var account = await _repository.GetByIdAsync(id);
-        if (account != null)
-        {
-            account.IsActive = false;
-            await _repository.UpdateAsync(account);
-        }
+        return await _repository.DeactivateAsync(id);
     }
 }
