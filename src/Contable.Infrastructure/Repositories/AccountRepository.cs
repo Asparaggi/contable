@@ -6,31 +6,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Contable.Infrastructure.Repositories;
 
-public class AccountRepository : IAccountRepository
+public class AccountRepository(ContableDbContext context) : IAccountRepository
 {
-    private readonly ContableDbContext _context;
-
-    public AccountRepository(ContableDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<Account?> GetByIdAsync(int id)
     {
-        return await _context.Accounts
+        return await context.Accounts
             .Include(a => a.EntryLines)
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
     public async Task<Account?> GetByCodeAsync(string code)
     {
-        return await _context.Accounts
+        return await context.Accounts
             .FirstOrDefaultAsync(a => a.Code == code);
     }
 
     public async Task<IEnumerable<Account>> GetAllAsync(bool includeInactive = false)
     {
-        var query = _context.Accounts.AsQueryable();
+        var query = context.Accounts.AsQueryable();
 
         if (!includeInactive)
             query = query.Where(a => a.IsActive);
@@ -40,11 +33,11 @@ public class AccountRepository : IAccountRepository
 
     public async Task<Account> AddAsync(Account account)
     {
-        _context.Accounts.Add(account);
+        context.Accounts.Add(account);
         
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return account;
         }
         catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
@@ -60,8 +53,8 @@ public class AccountRepository : IAccountRepository
 
     public async Task UpdateAsync(Account account)
     {
-        _context.Accounts.Update(account);
-        await _context.SaveChangesAsync();
+        context.Accounts.Update(account);
+        await context.SaveChangesAsync();
     }
 
     public async Task DeleteAsync(int id)
@@ -72,14 +65,14 @@ public class AccountRepository : IAccountRepository
             if (account.EntryLines.Any())
                 throw new InvalidOperationException("Cannot delete account with existing entries");
 
-            _context.Accounts.Remove(account);
-            await _context.SaveChangesAsync();
+            context.Accounts.Remove(account);
+            await context.SaveChangesAsync();
         }
     }
 
     public async Task<bool> DeactivateAsync(int id)
     {
-        var rowsAffected = await _context.Accounts
+        var rowsAffected = await context.Accounts
             .Where(a => a.Id == id)
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsActive, false));
 

@@ -8,10 +8,8 @@ using System.Collections.ObjectModel;
 
 namespace Contable.Desktop.ViewModels;
 
-public partial class AccountViewModel : ObservableObject
+public partial class AccountViewModel(IAccountService accountService) : ObservableObject
 {
-    private readonly IAccountService _accountService;
-
     [ObservableProperty]
     private string code = string.Empty;
 
@@ -22,24 +20,19 @@ public partial class AccountViewModel : ObservableObject
     private AccountType selectedType = AccountType.Asset;
 
     [ObservableProperty]
-    private ObservableCollection<Account> accounts = new();
+    private ObservableCollection<Account> accounts = [];
 
     [ObservableProperty]
     private string statusMessage = string.Empty;
 
-    public Array AccountTypes => Enum.GetValues(typeof(AccountType));
-
-    public AccountViewModel(IAccountService accountService)
-    {
-        _accountService = accountService;
-    }
+    public static Array AccountTypes => Enum.GetValues<AccountType>();
 
     [RelayCommand]
     private async Task LoadAccountsAsync()
     {
         try
         {
-            var accountList = await _accountService.GetAllAccountsAsync();
+            var accountList = await accountService.GetAllAccountsAsync();
             Accounts.Clear();
             foreach (var account in accountList)
             {
@@ -64,7 +57,7 @@ public partial class AccountViewModel : ObservableObject
                 return;
             }
 
-            var account = await _accountService.CreateAccountAsync(Code, Name, SelectedType);
+            var account = await accountService.CreateAccountAsync(Code, Name, SelectedType);
             Accounts.Add(account);
             
             Code = string.Empty;

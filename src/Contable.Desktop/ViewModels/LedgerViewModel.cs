@@ -7,19 +7,16 @@ using System.Collections.ObjectModel;
 
 namespace Contable.Desktop.ViewModels;
 
-public partial class LedgerViewModel : ObservableObject
+public partial class LedgerViewModel(IJournalEntryService entryService, IAccountService accountService) : ObservableObject
 {
-    private readonly IJournalEntryService _entryService;
-    private readonly IAccountService _accountService;
-
     [ObservableProperty]
     private Account? selectedAccount;
 
     [ObservableProperty]
-    private ObservableCollection<Account> availableAccounts = new();
+    private ObservableCollection<Account> availableAccounts = [];
 
     [ObservableProperty]
-    private ObservableCollection<LedgerLineItem> ledgerLines = new();
+    private ObservableCollection<LedgerLineItem> ledgerLines = [];
 
     [ObservableProperty]
     private string statusMessage = string.Empty;
@@ -27,18 +24,12 @@ public partial class LedgerViewModel : ObservableObject
     [ObservableProperty]
     private decimal currentBalance;
 
-    public LedgerViewModel(IJournalEntryService entryService, IAccountService accountService)
-    {
-        _entryService = entryService;
-        _accountService = accountService;
-    }
-
     [RelayCommand]
     private async Task LoadAccountsAsync()
     {
         try
         {
-            var accounts = await _accountService.GetAllAccountsAsync();
+            var accounts = await accountService.GetAllAccountsAsync();
             AvailableAccounts.Clear();
             foreach (var account in accounts)
             {
@@ -62,7 +53,7 @@ public partial class LedgerViewModel : ObservableObject
                 return;
             }
 
-            var lines = await _entryService.GetAccountLedgerAsync(SelectedAccount.Id);
+            var lines = await entryService.GetAccountLedgerAsync(SelectedAccount.Id);
             LedgerLines.Clear();
 
             decimal runningBalance = 0;

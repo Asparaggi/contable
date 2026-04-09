@@ -1,8 +1,8 @@
+using System.IO;
+using Contable.Application;
 using Contable.Desktop.ViewModels;
 using Contable.Infrastructure;
-using Contable.Application;
 using Microsoft.Extensions.DependencyInjection;
-using System.IO;
 using WpfApp = System.Windows.Application;
 
 namespace Contable.Desktop;

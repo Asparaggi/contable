@@ -1,19 +1,11 @@
 using Contable.Application.Interfaces;
 using Contable.Domain.Entities;
 using Contable.Domain.Enums;
-using Contable.Domain.Exceptions;
 
 namespace Contable.Application.Services;
 
-public class AccountService : IAccountService
+public class AccountService(IAccountRepository repository) : IAccountService
 {
-    private readonly IAccountRepository _repository;
-
-    public AccountService(IAccountRepository repository)
-    {
-        _repository = repository;
-    }
-
     public async Task<Account> CreateAccountAsync(string code, string name, AccountType type)
     {
         var account = new Account
@@ -25,31 +17,31 @@ public class AccountService : IAccountService
             CreatedDate = DateTime.Now
         };
 
-        return await _repository.AddAsync(account);
+        return await repository.AddAsync(account);
     }
 
     public async Task<IEnumerable<Account>> GetAllAccountsAsync(bool includeInactive = false)
     {
-        return await _repository.GetAllAsync(includeInactive);
+        return await repository.GetAllAsync(includeInactive);
     }
 
     public async Task<Account?> GetAccountByIdAsync(int id)
     {
-        return await _repository.GetByIdAsync(id);
+        return await repository.GetByIdAsync(id);
     }
 
     public async Task<Account?> GetAccountByCodeAsync(string code)
     {
-        return await _repository.GetByCodeAsync(code);
+        return await repository.GetByCodeAsync(code);
     }
 
     public async Task UpdateAccountAsync(Account account)
     {
-        await _repository.UpdateAsync(account);
+        await repository.UpdateAsync(account);
     }
 
     public async Task<bool> DeactivateAccountAsync(int id)
     {
-        return await _repository.DeactivateAsync(id);
+        return await repository.DeactivateAsync(id);
     }
 }

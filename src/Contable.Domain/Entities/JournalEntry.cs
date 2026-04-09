@@ -7,7 +7,7 @@ public class JournalEntry
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<EntryLine> Lines { get; set; } = new List<EntryLine>();
+    public ICollection<EntryLine> Lines { get; set; } = [];
 
     public bool IsBalanced()
     {

@@ -5,18 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Contable.Infrastructure.Repositories;
 
-public class JournalEntryRepository : IJournalEntryRepository
+public class JournalEntryRepository(ContableDbContext context) : IJournalEntryRepository
 {
-    private readonly ContableDbContext _context;
-
-    public JournalEntryRepository(ContableDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<JournalEntry?> GetByIdAsync(int id)
     {
-        return await _context.JournalEntries
+        return await context.JournalEntries
             .Include(e => e.Lines)
             .ThenInclude(l => l.Account)
             .FirstOrDefaultAsync(e => e.Id == id);
@@ -24,7 +17,7 @@ public class JournalEntryRepository : IJournalEntryRepository
 
     public async Task<IEnumerable<JournalEntry>> GetAllAsync(DateTime? from = null, DateTime? to = null)
     {
-        var query = _context.JournalEntries
+        var query = context.JournalEntries
             .Include(e => e.Lines)
             .ThenInclude(l => l.Account)
             .AsQueryable();
@@ -40,7 +33,7 @@ public class JournalEntryRepository : IJournalEntryRepository
 
     public async Task<IEnumerable<EntryLine>> GetAccountLedgerAsync(int accountId)
     {
-        return await _context.EntryLines
+        return await context.EntryLines
             .Include(l => l.JournalEntry)
             .Include(l => l.Account)
             .Where(l => l.AccountId == accountId)
@@ -51,16 +44,16 @@ public class JournalEntryRepository : IJournalEntryRepository
     public async Task<JournalEntry> AddAsync(JournalEntry entry)
     {
         entry.Validate();
-        _context.JournalEntries.Add(entry);
-        await _context.SaveChangesAsync();
+        context.JournalEntries.Add(entry);
+        await context.SaveChangesAsync();
         return entry;
     }
 
     public async Task UpdateAsync(JournalEntry entry)
     {
         entry.Validate();
-        _context.JournalEntries.Update(entry);
-        await _context.SaveChangesAsync();
+        context.JournalEntries.Update(entry);
+        await context.SaveChangesAsync();
     }
 
     public async Task DeleteAsync(int id)
@@ -68,8 +61,8 @@ public class JournalEntryRepository : IJournalEntryRepository
         var entry = await GetByIdAsync(id);
         if (entry != null)
         {
-            _context.JournalEntries.Remove(entry);
-            await _context.SaveChangesAsync();
+            context.JournalEntries.Remove(entry);
+            await context.SaveChangesAsync();
         }
     }
 }

@@ -11,20 +11,17 @@ public class Account
     public bool IsActive { get; set; } = true;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<EntryLine> EntryLines { get; set; } = new List<EntryLine>();
+    public ICollection<EntryLine> EntryLines { get; set; } = [];
 
-    public EntrySide GetNormalBalanceSide()
+    public EntrySide GetNormalBalanceSide() => Type switch
     {
-        return Type switch
-        {
-            AccountType.Asset => EntrySide.Debit,
-            AccountType.Expense => EntrySide.Debit,
-            AccountType.Liability => EntrySide.Credit,
-            AccountType.Equity => EntrySide.Credit,
-            AccountType.Income => EntrySide.Credit,
-            _ => throw new InvalidOperationException($"Unknown account type: {Type}")
-        };
-    }
+        AccountType.Asset => EntrySide.Debit,
+        AccountType.Expense => EntrySide.Debit,
+        AccountType.Liability => EntrySide.Credit,
+        AccountType.Equity => EntrySide.Credit,
+        AccountType.Income => EntrySide.Credit,
+        _ => throw new InvalidOperationException($"Unknown account type: {Type}")
+    };
 
     public decimal CalculateBalance()
     {

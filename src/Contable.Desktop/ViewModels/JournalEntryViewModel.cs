@@ -7,11 +7,8 @@ using System.Collections.ObjectModel;
 
 namespace Contable.Desktop.ViewModels;
 
-public partial class JournalEntryViewModel : ObservableObject
+public partial class JournalEntryViewModel(IJournalEntryService entryService, IAccountService accountService) : ObservableObject
 {
-    private readonly IJournalEntryService _entryService;
-    private readonly IAccountService _accountService;
-
     [ObservableProperty]
     private DateTime entryDate = DateTime.Today;
 
@@ -19,13 +16,13 @@ public partial class JournalEntryViewModel : ObservableObject
     private string description = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<EntryLineItem> lines = new();
+    private ObservableCollection<EntryLineItem> lines = [];
 
     [ObservableProperty]
-    private ObservableCollection<Account> availableAccounts = new();
+    private ObservableCollection<Account> availableAccounts = [];
 
     [ObservableProperty]
-    private ObservableCollection<JournalEntry> entries = new();
+    private ObservableCollection<JournalEntry> entries = [];
 
     [ObservableProperty]
     private string statusMessage = string.Empty;
@@ -39,25 +36,19 @@ public partial class JournalEntryViewModel : ObservableObject
     [ObservableProperty]
     private bool isBalanced;
 
-    public JournalEntryViewModel(IJournalEntryService entryService, IAccountService accountService)
-    {
-        _entryService = entryService;
-        _accountService = accountService;
-    }
-
     [RelayCommand]
     private async Task LoadDataAsync()
     {
         try
         {
-            var accounts = await _accountService.GetAllAccountsAsync();
+            var accounts = await accountService.GetAllAccountsAsync();
             AvailableAccounts.Clear();
             foreach (var account in accounts)
             {
                 AvailableAccounts.Add(account);
             }
 
-            var journalEntries = await _entryService.GetAllEntriesAsync();
+            var journalEntries = await entryService.GetAllEntriesAsync();
             Entries.Clear();
             foreach (var entry in journalEntries)
             {
@@ -127,7 +118,7 @@ public partial class JournalEntryViewModel : ObservableObject
                 l.Note
             )).ToList();
 
-            var entry = await _entryService.CreateEntryAsync(EntryDate, Description, linesList);
+            var entry = await entryService.CreateEntryAsync(EntryDate, Description, linesList);
             Entries.Insert(0, entry);
 
             Description = string.Empty;

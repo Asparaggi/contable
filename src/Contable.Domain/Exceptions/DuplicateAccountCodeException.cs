@@ -1,12 +1,7 @@
 namespace Contable.Domain.Exceptions;
 
-public class DuplicateAccountCodeException : Exception
+public class DuplicateAccountCodeException(string accountCode) 
+    : Exception($"An account with code '{accountCode}' already exists")
 {
-    public string AccountCode { get; }
-
-    public DuplicateAccountCodeException(string accountCode) 
-        : base($"An account with code '{accountCode}' already exists")
-    {
-        AccountCode = accountCode;
-    }
+    public string AccountCode { get; } = accountCode;
 }

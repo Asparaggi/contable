@@ -3,11 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Contable.Infrastructure.Data;
 
-public class ContableDbContext : DbContext
+public class ContableDbContext(DbContextOptions<ContableDbContext> options) : DbContext(options)
 {
-    public ContableDbContext(DbContextOptions<ContableDbContext> options) : base(options)
-    {
-    }
 
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
